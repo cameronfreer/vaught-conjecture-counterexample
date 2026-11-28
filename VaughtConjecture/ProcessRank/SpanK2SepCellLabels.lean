@@ -14,8 +14,9 @@ grade-two scheme (`ProcessRank.k2Grade2Label`) and on the grade-three scheme
 (`ProcessRank.k2SepCell`), an old cell of the grade-three scheme.  Compiled here (theorem named):
 * the grade-two label there is `3` (`ProcessRank.k2Grade2Label_k2SepCell`): the code of the
   attachment labels reads the controller as `ω + 2` (`ProcessRank.agreementHeight_eq_blockPt_one`),
-  below the key of every code, and the upper decoder at the cap grade three reads the least
-  admissible label `3` below the value `ω + 1` at the cell `1`
+  below the key of every code, so the upper decoder at the cap grade three reads the least over
+  the cells of the admissible labels below their values; the admissible label below the value
+  `ω + 1` at the cell `1` is `3`, and no cell gives a smaller one
   (`ProcessRank.upperDecoderAt_eq_of_lt`, `ProcessRank.admissibleBelowAt_eq_blockPt`);
 * the grade-three label there is `4` (`ProcessRank.k2Grade3Label_k2SepCell`): the code at the grade
   two of `k2Code3` reads the controller as `ω + 2`, the decoder over `k2Code3` reads that as
@@ -147,8 +148,9 @@ theorem blockPt_le_orbitMap {r : ℕ} (hx : x ≠ ⊥)
   exact blockPt_le_blockPt_iff.mpr (by omega)
 
 /-- **The upper decoder at a label read by no cell**: if every orbit code has key above the key of
-`x`, the decoder is the larger of `min x (gridPoint k 0)` and the least admissible label below a
-value; here it is the admissible label `v` attained at a cell `d₀` and below the others. -/
+`x`, the decoder is the larger of `min x (gridPoint k 0)` and the least over the cells of the
+admissible labels below their values; here that least is `v`, the admissible label below the value
+at a cell `d₀`, and at most the admissible label below the value at every cell. -/
 theorem upperDecoderAt_eq_of_lt (hx : x ≠ ⊥)
     (hread : ∀ d, visibilityReplace k k x < visibilityReplace k k (orbitCode k w d))
     (hmin : min x (gridPoint k 0) ≤ v) (hlow : ∀ d, v ≤ admissibleBelowAt K B (w d)) (d₀ : ι)
@@ -494,7 +496,8 @@ theorem blockPt_le_k2P (d : Fin k2AttachmentBase.{u}.S.card) : blockPt 1 1 ≤ k
 
 /-- **The grade-two label at the controller of the separated admitted state is `3`.**  The code of
 the attachment labels reads the controller as `ω + 2`, below the key of every code, so the
-decoder reads the least admissible label, `3`, below the value `ω + 1` of the cell `1`. -/
+decoder reads the least over the cells of the admissible labels below their values: the admissible
+label below the value `ω + 1` of the cell `1` is `3`, and no cell gives a smaller one. -/
 theorem k2Grade2Label_k2SepCell_eq_blockPt : k2Grade2Label.{u} k2SepCell = blockPt 0 3 := by
   unfold k2Grade2Label k2SepCell
   rw [k2Phi_natAdd, Equiv.symm_apply_apply]
@@ -522,9 +525,10 @@ theorem k2Grade2Label_k2SepCell_eq_blockPt : k2Grade2Label.{u} k2SepCell = block
 
 /-- **The grade-three label at the controller of the separated admitted state is `4`.**  The code
 at the grade two of `k2Code3` reads the controller as `ω + 2`; the decoder at the grade two over
-`k2Code3` reads it as `ω + 3`, the least admissible label below the value `ω * 2 + 1` of the cell
-`1`, and the decoder at the grade three over the attachment labels reads that as `4`, the least
-admissible label at the cap grade four below the value `ω + 1` of the cell `1`. -/
+`k2Code3` reads it as `ω + 3`, since the admissible label below the value `ω * 2 + 1` of the cell
+`1` is `ω + 3` and no cell gives a smaller one; the decoder at the grade three over the
+attachment labels reads that as `4`, since at the cap grade four the admissible label below the
+value `ω + 1` of the cell `1` is `4` and no cell gives a smaller one. -/
 theorem k2Grade3Label_k2SepCell_eq_blockPt :
     k2Grade3Label.{u} (Fin.castAdd _ k2SepCell) = blockPt 0 4 := by
   unfold k2Grade3Label
