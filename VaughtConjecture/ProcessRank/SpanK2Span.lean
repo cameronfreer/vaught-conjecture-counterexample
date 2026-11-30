@@ -302,7 +302,7 @@ theorem k2SpanType_scope_k2AttM (e : Fin k2AttachmentBase.{u}.S.card) :
     k2SpanType.{u}.toCellScheme.scope (k2AttM e) = k2AttachmentBase.{u}.S.toCellScheme.scope e :=
   k2Mirror4_scope_k2AttM e
 
-/-- A cell of the span visible through an embedding lies in the image of the embedding. -/
+/-- An attachment cell whose scope is contained in the image of `f` is visible through `f`. -/
 theorem k2AttM_mem_visibleCells {f : Fin 2 ↪ Fin (2 + 2)} {e : Fin k2AttachmentBase.{u}.S.card}
     (he : attScope e ⊆ univ.map f) : k2AttM e ∈ k2SpanType.{u}.visibleCells f := by
   refine Scheme.mem_visibleCells.mpr fun x hx ↦ ?_
