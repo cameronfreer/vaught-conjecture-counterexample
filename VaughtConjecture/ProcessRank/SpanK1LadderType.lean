@@ -35,8 +35,7 @@ restricted member's table, as a stage type at the stage `ω ^ 2`.
   every test type with `k1Left` and with `k1Right` (`ProcessRank.IsTestType.eq`); the ladder points
   have full scope (`ProcessRank.restrictFace_k1LadderType`).
 
-Open: the legality of the labelled ladder, the controllers of grade two and above, and the
-four-point span of mutual rigidity of the test with `K = 1`.  None of these is claimed here.
+Legality of the completed scheme and the four-point span remain open.
 -/
 
 universe u
