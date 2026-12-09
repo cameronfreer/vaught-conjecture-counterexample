@@ -275,7 +275,7 @@ theorem k1Mirror4_cappedLift_of_subset_rightFace {X Y : Finset (Fin 4) × ℕ}
 /-- **The crossing lifts** (a hypothesis, open): every inclusion `X ≤ Y` of graded faces of the
 mirrored grade-four scheme of the test with `K = 1`, with the face of `X` inside `{0, 1}` or inside
 `{2, 3}` and the face of `Y` inside neither (a mixed face or the ground set), lifts capped.  These
-are the inclusions the closed cases above leave; the least of them is `({1}, 1) ≤ ({1, 2}, 1)`.
+are the inclusions the closed cases above leave; one minimal example is `({1}, 1) ≤ ({1, 2}, 1)`.
 They are not proved here. -/
 def K1CrossingLifts : Prop :=
   ∀ ⦃X Y : Finset (Fin 4) × ℕ⦄, X ∈ k1Mirror4.{u}.toCellScheme.gradedFaces →
