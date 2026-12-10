@@ -40,9 +40,10 @@ new right values densely from `3` gives the ranks `(4, 1, 4, 2)` on the right
 admitted** (`ProcessRank.not_isAdmitted_k1NaiveRanks`, proved).  The target asks for the
 conclusion of the restricted rank glue at this instance.
 
-Stated: the span of mutual rigidity of the pair with `K = 1` on four points along embeddings with
-disjoint ranges.  Proved: the span of the pair with `K = 2` (`ProcessRank.k2SpanTarget`, in
-`VaughtConjecture.ProcessRank.SpanK2Span`); the existence and legality of the two pairs
+Proved: the spans of mutual rigidity of the pairs with `K = 2` and `K = 1` on four points along
+embeddings with disjoint ranges (`ProcessRank.k2SpanTarget`, in
+`VaughtConjecture.ProcessRank.SpanK2Span`, and `ProcessRank.k1SpanTarget`, in
+`VaughtConjecture.ProcessRank.SpanK1Span`); the existence and legality of the two pairs
 (`ProcessRank.k2Pair` and `ProcessRank.k1Pair`, in `VaughtConjecture.ProcessRank.SpanTestLegal`);
 the ambient ranks are admitted, the kept-side ranks are not; the test scheme is well formed and the
 test row is a lawful section of it (`ProcessRank.isLawful_testRow`, by the identity witness); the
@@ -113,7 +114,7 @@ def K2SpanTarget : Prop := TestSpanTarget.{u} k2Left k2Right
 /-- **Target: the pair with `K = 1` exists and is legal.**  Proved (`ProcessRank.k1Pair`). -/
 def K1PairTarget : Prop := TestPairTarget.{u} k1Left k1Right
 
-/-- **Target: the span of the pair with `K = 1`.**  Stated. -/
+/-- **Target: the span of the pair with `K = 1`.**  Proved (`ProcessRank.k1SpanTarget`). -/
 def K1SpanTarget : Prop := TestSpanTarget.{u} k1Left k1Right
 
 /-! ### The grade-one test -/
