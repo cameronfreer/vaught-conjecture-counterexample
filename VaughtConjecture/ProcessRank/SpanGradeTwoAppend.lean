@@ -21,13 +21,15 @@ of a finite set of states of the grade-two catalogue (`ProcessRank.spanCatalogue
   for each state `R` of `C`, the controller of `R` reads an old cell of the ladder as the profile
   row of `R` for `sel R`, and the controller of a state `R'` of `C` as the agreement height
   `agreementHeight (grid 2 B) R R'`.  The appended scheme is `ProcessRank.controllerAppend`, its
-  row equations `ProcessRank.controllerAppend_rowAt_natAdd_castAdd` and
-  `ProcessRank.controllerAppend_rowAt_natAdd_natAdd`.
-* **Lawfulness and consistency** (`ProcessRank.isLawful_controllerPhi`,
-  `ProcessRank.isConsistent_controllerAppend`): when `C` lies in the catalogue at the grade two,
-  the member of each state has the rank vector of the state as profile, and every cell of the base
-  scheme has grade at most two, every row is a lawful section of the appended scheme, and its rows
-  are consistent.
+  row equations `ProcessRank.controllerAppend_rowAt_natAdd_castAdd`, at an old cell of grade at
+  most two, and `ProcessRank.controllerAppend_rowAt_natAdd_natAdd`.
+* **Lawfulness below `(univ, 2)` and consistency** (`ProcessRank.isLawfulBelow_controllerPhi`,
+  `ProcessRank.isConsistent_controllerAppend`): when `C` lies in the catalogue at the grade two and
+  the member of each state has the rank vector of the state as profile, every row is lawful below
+  `(univ, 2)` on the appended scheme, and its rows are consistent
+  (`Scheme.isConsistent_appendFullCells_of_lawfulBelow`), with no grade bound on the base scheme.
+  When every cell of the base scheme has grade at most two, every row is a lawful section
+  (`ProcessRank.isLawful_controllerPhi`).
 * **The two four-point tests** (`ProcessRank.k1Grade2_eq_controllerAppend`,
   `ProcessRank.k2Grade2_eq_controllerAppend`): the grade-two schemes of the tests are the appended
   schemes over their catalogues, with the members of `ProcessRank.k1ControllerRow_eq_profileRow`
@@ -35,6 +37,40 @@ of a finite set of states of the grade-two catalogue (`ProcessRank.spanCatalogue
 -/
 
 universe u
+
+/-! ### Consistency from lawfulness below the new cells -/
+
+namespace VaughtConjecture.Scheme
+
+/-- **Consistency after appending cells, from lawfulness below `(univ, k)`**: the old rows are
+those of `S`, and each new row need only be lawful below the graded index `(univ, k)` of its
+cell.  `Scheme.isConsistent_appendFullCells` is the case of lawful new rows. -/
+theorem isConsistent_appendFullCells_of_lawfulBelow {n k M : ℕ} {S : Scheme.{u} n}
+    {r : Fin M → Fin (S.card + M) → Label.{u}}
+    {h : ∀ d, ¬ ((Finset.univ : Finset (Fin n)), k) ≤ S.toCellScheme.gradedIndex d}
+    (hS : S.rows.IsConsistent)
+    (hr : ∀ i, (S.appendFullCells k M r h).rows.IsLawfulBelow ((Finset.univ : Finset (Fin n)), k)
+      fun t ↦ r i t.1) :
+    (S.appendFullCells k M r h).rows.IsConsistent := by
+  intro s
+  induction s using Fin.addCases with
+  | right i =>
+    rw [appendFullCells_row_natAdd_eq]
+    have hg : (S.appendFullCells k M r h).toCellScheme.gradedIndex (Fin.natAdd S.card i) =
+        (Finset.univ, k) := appendFullCellsScheme_gradedIndex_natAdd S k M i
+    generalize (S.appendFullCells k M r h).toCellScheme.gradedIndex (Fin.natAdd S.card i) = G
+      at hg ⊢
+    subst hg
+    exact hr i
+  | left s =>
+    have hφ := isLowerEmbedding_castAdd k M r h
+    refine (CellScheme.Rows.isLawfulBelow_comap_iff hφ (hφ.image_below_gradedIndex s)).mp ?_
+    rw [comap_rows_castAdd]
+    convert hS s using 1
+    funext t
+    exact congrArg (fun R : S.toCellScheme.Rows ↦ R.row s t) comap_rows_castAdd
+
+end VaughtConjecture.Scheme
 
 namespace VaughtConjecture.ProcessRank
 
@@ -168,110 +204,184 @@ theorem controllerAppend_mem_below (hgr : ∀ d, S.toCellScheme.grade d ≤ 2)
     (r := fun i ↦ controllerPhi H prof B C sel (C.equivFin.symm i)) (h := ladderBase_not_le hS2)
     (ladderBase_grade_le hgr) le_rfl z :)⟩
 
-/-- **The row of a state of the catalogue is a lawful section of the appended scheme**
-(`Scheme.isLawful_appendFullCells`), when `C` lies in the catalogue at the grade two, the chosen
-members have the rank vectors of the states as profiles, and every cell of the base scheme has
-grade at most two.  On the ladder it is the profile row, lawful below `(univ, 2)`
-(`ProcessRank.profileRow_lawfulBelow`); at the controller of a state `R'` the witness is the
-identity with the suppressor equal to the agreement height `κ` of the two states, the profile rows
-agreeing capped at `κ` (`ProcessRank.min_profileRow_eq`) and the agreement heights comparing by
-`Label.agreementHeight_tri`; availability is witnessed by the controller of the state itself,
-which reads the top of the grid. -/
+/-- **The row of a state of the catalogue is lawful below `(univ, 2)` on the appended scheme**,
+when `C` lies in the catalogue at the grade two and the chosen members have the rank vectors of the
+states as profiles; no grade bound on the base scheme is needed.  An old cell below `(univ, 2)`
+lies below its own graded index, which is not above `(univ, 2)`
+(`ProcessRank.ladderBase_not_le`), where the row is the profile row, lawful below `(univ, 2)` on the
+ladder (`ProcessRank.profileRow_lawfulBelow`).  At the controller of a state `R'` the witness is
+the identity with the suppressor equal to the agreement height `κ` of the two states, the profile
+rows agreeing capped at `κ` (`ProcessRank.min_profileRow_eq`) and the agreement heights comparing
+by `Label.agreementHeight_tri`; availability at a new cell is witnessed by the controller of the
+state itself, which reads the top of the grid. -/
+theorem isLawfulBelow_controllerPhi {ι : Type*} {φ : ι ⊕ ι → Fin S.card} {T : Set ι} {K : ℕ}
+    (hwf : S.IsWellFormed) (hH : 0 < H) (hprof : ∀ a d, prof a d ≤ H)
+    (hC : C ⊆ spanCatalogue S φ T K B 2)
+    (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d) (R : C) :
+    (controllerAppend H prof hS hS2 B C sel).rows.IsLawfulBelow ((univ : Finset (Fin n)), 2)
+      fun z ↦ controllerPhi H prof B C sel R z := by
+  obtain ⟨hRB, hRl, hRv, -, -⟩ := (mem_spanCatalogue ..).mp (hC R.2)
+  obtain ⟨i₀, hi₀⟩ : ∃ i₀, C.equivFin.symm i₀ = R := ⟨C.equivFin R, by simp⟩
+  have hold := profileRow_lawfulBelow (hS := hS) prof hwf hH hprof (sel R) (hsel R)
+    (k := 2) (by decide) hRl hRv
+  have hpart (e : Fin (Scheme.ladderBase H prof hS).card)
+      (he : (Scheme.ladderBase H prof hS).toCellScheme.gradedIndex e ≤
+        ((univ : Finset (Fin n)), 2)) :
+      (controllerAppend H prof hS hS2 B C sel).rows.IsLawfulBelow
+        ((Scheme.ladderBase H prof hS).toCellScheme.gradedIndex e)
+        fun z ↦ controllerPhi H prof B C sel R z := by
+    refine (Scheme.isLawfulBelow_appendFullCells_iff (ladderBase_not_le hS2 e)).mpr ?_
+    exact (CellScheme.Rows.isLawfulBelow_congr
+      (w := fun d ↦ profileRow (H := H) prof (sel R) R.1 d)
+      (w' := fun d ↦ controllerPhi H prof B C sel R (Fin.castAdd _ d))
+      fun d _ ↦ (controllerPhi_castAdd R d).symm).mp (hold.mono he)
+  have hcell {e : Fin (Scheme.ladderBase H prof hS).card}
+      (he : Fin.castAdd C.card e ∈ (controllerAppend H prof hS hS2 B C sel).toCellScheme.below
+        ((univ : Finset (Fin n)), 2)) :
+      (Scheme.ladderBase H prof hS).toCellScheme.gradedIndex e ≤ ((univ : Finset (Fin n)), 2) ∧
+        Fin.castAdd C.card e ∈ (controllerAppend H prof hS hS2 B C sel).toCellScheme.below
+          ((Scheme.ladderBase H prof hS).toCellScheme.gradedIndex e) := by
+    have hg : (controllerAppend H prof hS hS2 B C sel).toCellScheme.gradedIndex
+        (Fin.castAdd C.card e) = (Scheme.ladderBase H prof hS).toCellScheme.gradedIndex e :=
+      Scheme.appendFullCellsScheme_gradedIndex_castAdd _ _ _ e
+    rw [CellScheme.mem_below, hg] at he
+    exact ⟨he, by rw [CellScheme.mem_below, hg]⟩
+  refine CellScheme.Rows.isLawfulBelow_iff_forall.mpr
+    ⟨fun z hz ↦ ?_, fun s hs ↦ ?_, fun s t ht hst hg ↦ ?_⟩
+  · induction z using Fin.addCases with
+    | left e =>
+      obtain ⟨he, hm⟩ := hcell hz
+      exact (CellScheme.Rows.isLawfulBelow_iff_forall.mp (hpart e he)).1 _ hm
+    | right i =>
+      rw [Scheme.appendFullCellsScheme_grade_natAdd, controllerPhi_natAdd]
+      exact isSelfVisible_of_mem_grid (agreementHeight_spec (bot_mem_grid _ _) _ _).1
+  · induction s using Fin.addCases with
+    | left e =>
+      obtain ⟨he, hm⟩ := hcell hs
+      exact (CellScheme.Rows.isLawfulBelow_iff_forall.mp (hpart e he)).2.1 _ hm
+    | right i =>
+      set R' := C.equivFin.symm i
+      set κ := agreementHeight (grid 2 B) R.1 R'.1 with hκ
+      have hκm : κ ∈ grid 2 B := (agreementHeight_spec (bot_mem_grid _ _) _ _).1
+      have hκv : IsSelfVisible 2 κ := isSelfVisible_of_mem_grid hκm
+      refine ⟨constStepSuppressor 2 κ, id, ⟨antitone_constStepSuppressor _ _,
+        isSelfVisible_constStepSuppressor hκv, rfl, monotone_id, fun _ _ _ _ _ ↦ rfl⟩,
+        fun t ↦ ?_⟩
+      have htk : (controllerAppend H prof hS hS2 B C sel).toCellScheme.grade t ≤ 2 := by
+        exact t.2.2.trans
+          (congrArg Prod.snd (Scheme.appendFullCellsScheme_gradedIndex_natAdd _ _ _ i)).le
+      rw [Scheme.appendFullCells_row_natAdd, constStepSuppressor_of_le _ htk, id,
+        controllerPhi_natAdd, ← hκ]
+      obtain ⟨t, -⟩ := t
+      dsimp only
+      induction t using Fin.addCases with
+      | left z =>
+        rw [controllerPhi_castAdd, controllerPhi_castAdd]
+        by_cases hκ0 : κ = ⊥
+        · rw [hκ0, min_bot_right, min_bot_right]
+        exact min_profileRow_eq prof hprof (hsel R') (hsel R) hκ0 (hκv.mono (by decide))
+          (agreementHeight_spec (bot_mem_grid _ _) R.1 R'.1).2 z
+      | right i' =>
+        rw [controllerPhi_natAdd, controllerPhi_natAdd]
+        exact agreementHeight_tri (bot_mem_grid _ _) _ _ _
+  · induction t using Fin.addCases with
+    | left e =>
+      obtain ⟨he, hm⟩ := hcell ht
+      exact (CellScheme.Rows.isLawfulBelow_iff_forall.mp (hpart e he)).2.2 s _ hm hst hg
+    | right i =>
+      refine ⟨Fin.natAdd _ i₀, by
+        rw [Scheme.appendFullCellsScheme_gradedIndex_natAdd,
+          Scheme.appendFullCellsScheme_gradedIndex_natAdd], ?_⟩
+      rw [Scheme.appendFullCellsScheme_grade_natAdd] at hg
+      rw [controllerPhi_natAdd, hi₀, agreementHeight_self (gridPoint_mem_grid le_rfl)
+        (fun _ hx ↦ le_gridPoint_of_mem_grid hx)]
+      induction s using Fin.addCases with
+      | left z =>
+        rw [Scheme.appendFullCellsScheme_grade_castAdd] at hg
+        rw [controllerPhi_castAdd]
+        induction z using Fin.addCases with
+        | left d =>
+          unfold profileRow
+          rw [Fin.append_left]
+          exact le_gridPoint_of_mem_codeGrid (hRB d)
+        | right j =>
+          rw [Scheme.appendFullCellsScheme_grade_natAdd] at hg
+          exact absurd hg (by decide)
+      | right _ =>
+        rw [controllerPhi_natAdd]
+        exact le_gridPoint_of_mem_grid (agreementHeight_spec (bot_mem_grid _ _) _ _).1
+
+/-- **The row of a state of the catalogue is a lawful section of the appended scheme**, when
+every cell of the base scheme has grade at most two, so that every cell of the appended scheme
+lies below `(univ, 2)` (`ProcessRank.isLawfulBelow_controllerPhi`). -/
 theorem isLawful_controllerPhi {ι : Type*} {φ : ι ⊕ ι → Fin S.card} {T : Set ι} {K : ℕ}
     (hwf : S.IsWellFormed) (hH : 0 < H) (hprof : ∀ a d, prof a d ≤ H)
     (hgr : ∀ d, S.toCellScheme.grade d ≤ 2) (hC : C ⊆ spanCatalogue S φ T K B 2)
     (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d) (R : C) :
-    (controllerAppend H prof hS hS2 B C sel).rows.IsLawful (controllerPhi H prof B C sel R) := by
-  obtain ⟨hRB, hRl, hRv, -, -⟩ := (mem_spanCatalogue ..).mp (hC R.2)
-  obtain ⟨i₀, hi₀⟩ : ∃ i₀, C.equivFin.symm i₀ = R := ⟨C.equivFin R, by simp⟩
-  refine Scheme.isLawful_appendFullCells ?_ (fun i ↦ ?_) (fun i ↦ ?_) (fun s hs ↦ ⟨i₀, ?_⟩)
-  · have hlaw := (profileRow_lawfulBelow (hS := hS) prof hwf hH hprof (sel R) (hsel R)
-      (k := 2) (by decide) hRl hRv).isLawful fun z ↦ ⟨subset_univ _, ladderBase_grade_le hgr z⟩
-    convert hlaw using 1
-    funext z
-    exact controllerPhi_castAdd R z
-  · rw [controllerPhi_natAdd]
-    exact isSelfVisible_of_mem_grid (agreementHeight_spec (bot_mem_grid _ _) _ _).1
-  · set R' := C.equivFin.symm i
-    set κ := agreementHeight (grid 2 B) R.1 R'.1 with hκ
-    have hκm : κ ∈ grid 2 B := (agreementHeight_spec (bot_mem_grid _ _) _ _).1
-    have hκv : IsSelfVisible 2 κ := isSelfVisible_of_mem_grid hκm
-    refine ⟨constStepSuppressor 2 κ, id, ⟨antitone_constStepSuppressor _ _,
-      isSelfVisible_constStepSuppressor hκv, rfl, monotone_id, fun _ _ _ _ _ ↦ rfl⟩,
-      fun t ↦ ?_⟩
-    have htk : (controllerAppend H prof hS hS2 B C sel).toCellScheme.grade t ≤ 2 :=
-      (controllerAppend_mem_below (hS2 := hS2) (B := B) (sel := sel) hgr t.1).2
-    rw [constStepSuppressor_of_le _ htk, id, controllerPhi_natAdd, ← hκ]
-    obtain ⟨t, -⟩ := t
-    dsimp only
-    induction t using Fin.addCases with
-    | left z =>
-      rw [controllerPhi_castAdd, controllerPhi_castAdd]
-      by_cases hκ0 : κ = ⊥
-      · rw [hκ0, min_bot_right, min_bot_right]
-      exact min_profileRow_eq prof hprof (hsel R') (hsel R) hκ0 (hκv.mono (by decide))
-        (agreementHeight_spec (bot_mem_grid _ _) R.1 R'.1).2 z
-    | right i' =>
-      rw [controllerPhi_natAdd, controllerPhi_natAdd]
-      exact agreementHeight_tri (bot_mem_grid _ _) _ _ _
-  · rw [controllerPhi_natAdd, hi₀, agreementHeight_self (gridPoint_mem_grid le_rfl)
-      (fun _ hx ↦ le_gridPoint_of_mem_grid hx)]
-    induction s using Fin.addCases with
-    | left z =>
-      rw [Scheme.appendFullCellsScheme_grade_castAdd] at hs
-      rw [controllerPhi_castAdd]
-      induction z using Fin.addCases with
-      | left d =>
-        unfold profileRow
-        rw [Fin.append_left]
-        exact le_gridPoint_of_mem_codeGrid (hRB d)
-      | right j =>
-        rw [Scheme.appendFullCellsScheme_grade_natAdd] at hs
-        exact absurd hs (by decide)
-    | right _ =>
-      rw [controllerPhi_natAdd]
-      exact le_gridPoint_of_mem_grid (agreementHeight_spec (bot_mem_grid _ _) _ _).1
+    (controllerAppend H prof hS hS2 B C sel).rows.IsLawful (controllerPhi H prof B C sel R) :=
+  (isLawfulBelow_controllerPhi hwf hH hprof hC hsel R).isLawful (controllerAppend_mem_below hgr)
 
-/-- **The appended scheme has consistent rows** (`Scheme.isConsistent_appendFullCells`), over a
-consistent ladder base (`Scheme.isConsistent_ladderBase`). -/
+/-- **The appended scheme has consistent rows**, with no grade bound on the base scheme
+(`Scheme.isConsistent_appendFullCells_of_lawfulBelow`), over a consistent ladder base
+(`Scheme.isConsistent_ladderBase`). -/
 theorem isConsistent_controllerAppend {ι : Type*} {φ : ι ⊕ ι → Fin S.card} {T : Set ι} {K : ℕ}
     (hwf : S.IsWellFormed) (hcons : S.rows.IsConsistent) (hH : 0 < H)
     (hprof : ∀ a d, prof a d ≤ H) (hrank : RankTablesLawful S H prof)
-    (hgr : ∀ d, S.toCellScheme.grade d ≤ 2) (hC : C ⊆ spanCatalogue S φ T K B 2)
+    (hC : C ⊆ spanCatalogue S φ T K B 2)
     (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d) :
     (controllerAppend H prof hS hS2 B C sel).rows.IsConsistent :=
-  Scheme.isConsistent_appendFullCells (Scheme.isConsistent_ladderBase hwf hcons hH hprof hrank)
-    fun i ↦ isLawful_controllerPhi (hS2 := hS2) hwf hH hprof hgr hC hsel (C.equivFin.symm i)
+  Scheme.isConsistent_appendFullCells_of_lawfulBelow
+    (Scheme.isConsistent_ladderBase hwf hcons hH hprof hrank)
+    fun i ↦ isLawfulBelow_controllerPhi (hS2 := hS2) hwf hH hprof hC hsel (C.equivFin.symm i)
 
 /-! ### The row equations -/
 
-/-- **The row of a controller**: the controller of the `i`-th state reads every cell of the
-appended scheme through the row of that state. -/
-theorem controllerAppend_rowAt_natAdd (hgr : ∀ d, S.toCellScheme.grade d ≤ 2) (i : Fin C.card)
-    (z : Fin (controllerAppend H prof hS hS2 B C sel).card) :
+/-- **The row of a controller**: the controller of the `i`-th state reads every cell of grade at
+most two of the appended scheme through the row of that state. -/
+theorem controllerAppend_rowAt_natAdd (i : Fin C.card)
+    (z : Fin (controllerAppend H prof hS hS2 B C sel).card)
+    (hz : (controllerAppend H prof hS hS2 B C sel).toCellScheme.grade z ≤ 2) :
     (controllerAppend H prof hS hS2 B C sel).rowAt (Fin.natAdd _ i) z =
       controllerPhi H prof B C sel (C.equivFin.symm i) z := by
-  have hz : z ∈ (controllerAppend H prof hS hS2 B C sel).toCellScheme.below
+  have hz' : z ∈ (controllerAppend H prof hS hS2 B C sel).toCellScheme.below
       ((controllerAppend H prof hS hS2 B C sel).toCellScheme.gradedIndex (Fin.natAdd _ i)) := by
     rw [CellScheme.mem_below, Scheme.appendFullCellsScheme_gradedIndex_natAdd]
-    exact controllerAppend_mem_below hgr z
-  rw [Scheme.rowAt_of_mem hz, Scheme.appendFullCells_row_natAdd]
+    exact ⟨subset_univ _, hz⟩
+  rw [Scheme.rowAt_of_mem hz', Scheme.appendFullCells_row_natAdd]
 
-/-- **The old-cell equation**: a controller reads an old cell of the ladder through the profile
-row of its state for its chosen member. -/
-theorem controllerAppend_rowAt_natAdd_castAdd (hgr : ∀ d, S.toCellScheme.grade d ≤ 2)
-    (i : Fin C.card) (z : Fin (S.card + ladderCard S Q H)) :
+/-- **The old-cell equation**: a controller reads an old cell of the ladder of grade at most two
+through the profile row of its state for its chosen member. -/
+theorem controllerAppend_rowAt_natAdd_castAdd (i : Fin C.card)
+    (z : Fin (S.card + ladderCard S Q H))
+    (hz : (Scheme.ladderBase H prof hS).toCellScheme.grade z ≤ 2) :
     (controllerAppend H prof hS hS2 B C sel).rowAt (Fin.natAdd _ i) (Fin.castAdd _ z) =
       profileRow (H := H) prof (sel (C.equivFin.symm i)) (C.equivFin.symm i).1 z := by
-  rw [controllerAppend_rowAt_natAdd hgr, controllerPhi_castAdd]
+  rw [controllerAppend_rowAt_natAdd i _ (by rwa [Scheme.appendFullCellsScheme_grade_castAdd]),
+    controllerPhi_castAdd]
 
 /-- **The new-controller equation**: a controller reads another controller as the agreement
 height of their states. -/
-theorem controllerAppend_rowAt_natAdd_natAdd (hgr : ∀ d, S.toCellScheme.grade d ≤ 2)
-    (i i' : Fin C.card) :
+theorem controllerAppend_rowAt_natAdd_natAdd (i i' : Fin C.card) :
     (controllerAppend H prof hS hS2 B C sel).rowAt (Fin.natAdd _ i) (Fin.natAdd _ i') =
       agreementHeight (grid 2 B) (C.equivFin.symm i).1 (C.equivFin.symm i').1 := by
-  rw [controllerAppend_rowAt_natAdd hgr, controllerPhi_natAdd]
+  rw [controllerAppend_rowAt_natAdd i _ (by rw [Scheme.appendFullCellsScheme_grade_natAdd]),
+    controllerPhi_natAdd]
+
+/-- **The row of a controller, for a base scheme of grades at most two**: every cell of the
+appended scheme is read through the row of the state. -/
+theorem controllerAppend_rowAt_natAdd_of_grade_le (hgr : ∀ d, S.toCellScheme.grade d ≤ 2)
+    (i : Fin C.card) (z : Fin (controllerAppend H prof hS hS2 B C sel).card) :
+    (controllerAppend H prof hS hS2 B C sel).rowAt (Fin.natAdd _ i) z =
+      controllerPhi H prof B C sel (C.equivFin.symm i) z :=
+  controllerAppend_rowAt_natAdd i z (controllerAppend_mem_below hgr z).2
+
+/-- **The old-cell equation, for a base scheme of grades at most two**: every old cell is read
+through the profile row. -/
+theorem controllerAppend_rowAt_natAdd_castAdd_of_grade_le (hgr : ∀ d, S.toCellScheme.grade d ≤ 2)
+    (i : Fin C.card) (z : Fin (S.card + ladderCard S Q H)) :
+    (controllerAppend H prof hS hS2 B C sel).rowAt (Fin.natAdd _ i) (Fin.castAdd _ z) =
+      profileRow (H := H) prof (sel (C.equivFin.symm i)) (C.equivFin.symm i).1 z :=
+  controllerAppend_rowAt_natAdd_castAdd i z (ladderBase_grade_le hgr z)
 
 end Append
 
