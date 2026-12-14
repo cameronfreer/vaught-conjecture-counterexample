@@ -211,9 +211,9 @@ An inclusion `X ≤ Y` of graded faces lifts: inside a side through the scheme; 
 the mixed-face lifts; within the ground set; and from a face inside a side into a face inside
 neither side through the side face into the ground set at the grade of `X` (the side lifts at every
 grade, carried to the mirror), extracted into a mixed face from its lift into the ground set, then
-raised within the face.  The top cells have grade at most the threshold (`hTK`). -/
-theorem mirror_isBountiful (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (hH : 0 < H) (hprof : ∀ a d, prof a d ≤ H) (hB : 2 * (disjointScheme S).card ≤ B)
+raised within the face.  The grades of the top cells `T` are not bounded. -/
+theorem mirror_isBountiful (hS : S.IsLegal) (hH : 0 < H) (hprof : ∀ a d, prof a d ≤ H)
+    (hB : 2 * (disjointScheme S).card ≤ B)
     (hC : ∀ R, R ∈ C ↔ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B 2)
     (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d)
     (hCs : ∀ k R, R ∈ Cs k ↔ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B k)
@@ -283,7 +283,7 @@ theorem mirror_isBountiful (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.g
       (fun U hU ↦ by
         cases b
         exacts [(not_subset_of_mem_mixedFacesIn U hU).1, (not_subset_of_mem_mixedFacesIn U hU).2])
-      (initTower_cappedLift_side hS hTK hH hprof hB hC hsel hCs hL hone k b hX.2.1
+      (initTower_cappedLift_side hS hH hprof hB hC hsel hCs hL hone k b hX.2.1
         (hX.2.2.trans (hcard _)) hXn)
   have hXU := h1.trans h2
   by_cases hYu : Y.1 = univ
@@ -301,10 +301,10 @@ theorem mirror_isBountiful (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.g
 
 /-! ### The two member families -/
 
-/-- **Bountifulness of the mirrored top level over the rank members**, at a threshold `K` bounding
-the grades of the top cells.  The hypothesis `k + 2 = n + n` excludes the arity zero. -/
-theorem mirror_isBountiful_rankMember (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (k : ℕ) (hk : k + 2 = n + n)
+/-- **Bountifulness of the mirrored top level over the rank members**, at any threshold `K`; the
+grades of the top cells `T` are not bounded.  The hypothesis `k + 2 = n + n` excludes the arity
+zero. -/
+theorem mirror_isBountiful_rankMember (hS : S.IsLegal) (k : ℕ) (hk : k + 2 = n + n)
     {hmix : ∀ c, (initTower (dH S) (Scheme.rankProf (disjointScheme S) (dH S))
         (noFullOne hS.isWellFormed) (not_univ_two_le hS.isWellFormed) (dB S) (dCat S T K)
         (selU hS.isWellFormed) (spanCatalogue (disjointScheme S) (dField S) T K (dB S))
@@ -326,13 +326,13 @@ theorem mirror_isBountiful_rankMember (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toC
   exact mirror_isBountiful (H := dH S) (prof := Scheme.rankProf (disjointScheme S) (dH S))
     (hD := noFullOne hwf) (hD2 := not_univ_two_le hwf) (B := dB S) (C := dCat S T K)
     (sel := selU hwf) (Cs := spanCatalogue (disjointScheme S) (dField S) T K (dB S))
-    hS hTK (Nat.succ_pos _) (Scheme.rankProf_le _ _) le_rfl (fun _ ↦ Iff.rfl) (fun _ _ ↦ rfl)
+    hS (Nat.succ_pos _) (Scheme.rankProf_le _ _) le_rfl (fun _ ↦ Iff.rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ Iff.rfl) hL (fun b ↦ ladder_cappedLift_side_one hwf hn b) k hk
 
-/-- **Bountifulness of the mirrored top level over the admitted members**, at the threshold one,
-the top cells having grade one.  The hypothesis `k + 2 = n + n` excludes the arity zero. -/
-theorem mirror_isBountiful_admMember (hS : S.IsLegal) (hT : ∀ d ∈ T, S.toCellScheme.grade d ≤ 1)
-    (k : ℕ) (hk : k + 2 = n + n)
+/-- **Bountifulness of the mirrored top level over the admitted members**, at the threshold one;
+the grades of the top cells `T` are not bounded.  The hypothesis `k + 2 = n + n` excludes the
+arity zero. -/
+theorem mirror_isBountiful_admMember (hS : S.IsLegal) (k : ℕ) (hk : k + 2 = n + n)
     {hmix : ∀ c, (initTower (dH S) (admProf T) (noFullOne hS.isWellFormed)
         (not_univ_two_le hS.isWellFormed) (dB S) (dCat S T 1) (selA hS.isWellFormed)
         (spanCatalogue (disjointScheme S) (dField S) T 1 (dB S)) k).sch.toCellScheme.scope c ≠
@@ -353,7 +353,7 @@ theorem mirror_isBountiful_admMember (hS : S.IsLegal) (hT : ∀ d ∈ T, S.toCel
   exact mirror_isBountiful (H := dH S) (prof := admProf T) (hD := noFullOne hwf)
     (hD2 := not_univ_two_le hwf) (B := dB S) (C := dCat S T 1) (sel := selA hwf)
     (Cs := spanCatalogue (disjointScheme S) (dField S) T 1 (dB S))
-    hS hT (Nat.succ_pos _) (fun a ↦ Scheme.rankProf_le _ _ a.1) le_rfl (fun _ ↦ Iff.rfl)
-    (fun _ _ ↦ rfl) (fun _ _ ↦ Iff.rfl) hL (fun b ↦ adm_cappedLift_side_one hS hT hn b) k hk
+    hS (Nat.succ_pos _) (fun a ↦ Scheme.rankProf_le _ _ a.1) le_rfl (fun _ ↦ Iff.rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ Iff.rfl) hL (fun b ↦ adm_cappedLift_side_one hS hn b) k hk
 
 end VaughtConjecture.ProcessRank.DisjointAtt

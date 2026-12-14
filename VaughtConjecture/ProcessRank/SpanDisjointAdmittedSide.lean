@@ -27,10 +27,10 @@ disjoint attachment into the ground set, on the ladder base over the admitted me
   those of the two sides (`ProcessRank.DisjointAtt.isLawful_append`).
 * **The grade-one side lift** (`ProcessRank.DisjointAtt.adm_cappedLift_side_one`): the ladder
   base over the admitted members lifts capped from `(side b, 1)` into `(univ, 1)`, through the
-  restricted rank glue on the scheme (`ProcessRank.restrictedRankGlue`), as for the four-point
-  test with `K = 1` (`ProcessRank.k1Ladder_cappedLift_side`).  The height `2 · |S| + 1` of the
-  ladder meets the bound `2 · |S|` of the glue.  The glue is stated for top cells of grade at most
-  the threshold, here one; this bound is the explicit premise `hT`.
+  restricted rank glue on the scheme (`ProcessRank.restrictedRankGlue_of_isLegal`), as for the
+  four-point test with `K = 1` (`ProcessRank.k1Ladder_cappedLift_side`).  The height `2 · |S| + 1`
+  of the ladder meets the bound `2 · |S|` of the glue.  The grades of the top cells are not
+  bounded.
 -/
 
 universe u
@@ -190,13 +190,12 @@ positive table `F` at the base indices of an admitted member `a`
 (`Scheme.exists_render_of_isLawful`).  If `v` is `⊥` there, or `F` stays below `c` up to the
 height, `v` is the lift.  Otherwise, at the first rank `ℓ` where `F` reaches `c` (at `ℓ = 0`, with
 the zero member and the table `⊤` above `0`, for the cap `⊥`), the restricted rank glue on the
-scheme (`ProcessRank.restrictedRankGlue`) gives a restricted member, hence an admitted member,
-and a positive table whose rendering reads `w` on the side, keeps the ranks of `a` and `F` below
-`ℓ`, and reaches `c` at `ℓ`; it agrees with the rendering of `F` for `a`, hence with `v`, capped
-at `c` (`Scheme.min_render_eq_of_prefix`).  The glue asks the top cells to have grade at most the
-threshold one (`hT`). -/
-theorem adm_cappedLift_side_one (hS : S.IsLegal) {T : Set (Fin S.card)}
-    (hT : ∀ d ∈ T, S.toCellScheme.grade d ≤ 1) (hn : 0 < n) (b : Bool) :
+scheme (`ProcessRank.restrictedRankGlue_of_isLegal`) gives a restricted member, hence an admitted
+member, and a positive table whose rendering reads `w` on the side, keeps the ranks of `a` and `F`
+below `ℓ`, and reaches `c` at `ℓ`; it agrees with the rendering of `F` for `a`, hence with `v`,
+capped at `c` (`Scheme.min_render_eq_of_prefix`).  The grades of the top cells `T` are not
+bounded. -/
+theorem adm_cappedLift_side_one (hS : S.IsLegal) {T : Set (Fin S.card)} (hn : 0 < n) (b : Bool) :
     (Scheme.ladderBase (dH S) (admProf T) (noFullOne hS.isWellFormed)).rows.CappedLift
       (X := (side n b, 1)) (Y := ((univ : Finset (Fin (n + n))), 1)) ⟨subset_univ _, le_rfl⟩ := by
   classical
@@ -285,9 +284,8 @@ theorem adm_cappedLift_side_one (hS : S.IsLegal) {T : Set (Fin S.card)}
         (∀ i ≤ dH S, min (F' i) c = min (F i) c) ∧
         ∀ i : S.toCellScheme.below ((univ : Finset (Fin n)), 1),
           F' (admProf T m (sideCopy S b i.1)) = r i := by
-    obtain ⟨a', F', ha', hF', hlow, htab, hcap, -, hside⟩ := restrictedRankGlue S hS T 1 (dH S)
-      hT hH2 (Nat.succ_pos _) b _ hXt rfl _ F c ℓ r (isSpanRankMember_admMember hwf a) hF hc1
-      hℓ hℓF hrl hrF
+    obtain ⟨a', F', ha', hF', hlow, htab, hcap, -, hside⟩ := restrictedRankGlue_of_isLegal S hS T 1
+      (dH S) hH2 b _ hXt rfl _ F c ℓ r (isSpanRankMember_admMember hwf a) hF hc1 hℓ hℓF hrl hrF
     refine ⟨AdmMember.ofSpanRankMember hwf ha', F', hF', fun e ↦ ?_, htab, hcap, fun i ↦ ?_⟩
     · obtain ⟨b', d, rfl⟩ := exists_sideCopy e
       rw [sideCopy, admProf_ofSpanRankMember]

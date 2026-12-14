@@ -23,11 +23,11 @@ the premise of the one-grade reduction `ProcessRank.DisjointAtt.cappedLift_side_
   reads, as its row, a row labelling `Γ` at a state of the catalogue at the grade `j + 1`, with
   `Γ` lawful, literal on the attachment, readable, in the code grid, and keeping capped agreement
   at the short caps, a prescription on the side agreeing capped with the row of such a cell
-  extends: the one-sided state lift on the scheme (`ProcessRank.oneSidedStateLift`) gives an
-  admissible state reading the prescription on the side and agreeing capped with the state of the
-  cell, and the orbit decoder of that state applied to `Γ` at its orbit code is the lift, as for the
-  four-point tests (`ProcessRank.k1Grade2_cappedLiftAtShort`).  The state lift is stated for top
-  cells of grade at most the threshold `K`; this bound is the explicit premise `hTK`.
+  extends: the one-sided state lift on the scheme (`ProcessRank.oneSidedStateLift_of_isLegal`)
+  gives an admissible state reading the prescription on the side and agreeing capped with the
+  state of the cell, and the orbit decoder of that state applied to `Γ` at its orbit code is the
+  lift, as for the four-point tests (`ProcessRank.k1Grade2_cappedLiftAtShort`).  The grades of the
+  top cells are not bounded.
 * **The two kinds of levels**: the initial level, with `Γ` the rows of the grade-two controllers
   (`ProcessRank.DisjointAtt.initLvl_hown`), and a next level, with `Γ` the row labelling of the
   level below, readable by the readability of that level
@@ -134,8 +134,8 @@ row capped at a cap `h` (self-visible and short at the grade `j + 1`, not `⊥`)
 one-sided state lift on the scheme gives an admissible state `W` equal to `f` on the side and
 agreeing with `R` capped at `h`, and the orbit decoder of `W` at `h` applied to `Γ` at the orbit
 code of `W` is lawful, reads `W` on the attachment, and agrees with `Γ R` capped at `h`. -/
-theorem cappedLiftAtShort_of_rowState (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (hB : 2 * (disjointScheme S).card ≤ B) (hj : j + 1 ≤ n) (hE : M.Embedded)
+theorem cappedLiftAtShort_of_rowState (hS : S.IsLegal) (hB : 2 * (disjointScheme S).card ≤ B)
+    (hj : j + 1 ≤ n) (hE : M.Embedded)
     (hΓl : ∀ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B (j + 1),
       M.sch.rows.IsLawfulBelow ((univ : Finset (Fin (n + n))), j + 1) fun z ↦ Γ R z)
     (hΓa : ∀ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B (j + 1), ∀ e,
@@ -180,8 +180,8 @@ theorem cappedLiftAtShort_of_rowState (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toC
   have hPl : IsStateLawfulAt S (j + 1) (R ∘ dField S) := fun b' ↦
     (isLawfulBelow_side_iff hwf b' (j + 1) R).mpr
       (hRl.mono (X := (side n b', j + 1)) ⟨subset_univ _, le_rfl⟩)
-  obtain ⟨P', hP'l, hP'v, hP'A, hP'r, hP'c⟩ := oneSidedStateLift S hS T K (j + 1) hTK b _ hXS
-    le_rfl h (R ∘ dField S) (fun i ↦ V (sideCopy S b i.1)) hh hPl (fun _ ↦ hRv _) hRA
+  obtain ⟨P', hP'l, hP'v, hP'A, hP'r, hP'c⟩ := oneSidedStateLift_of_isLegal S hS T K (j + 1) b _
+    hXS le_rfl h (R ∘ dField S) (fun i ↦ V (sideCopy S b i.1)) hh hPl (fun _ ↦ hRv _) hRA
     ((isLawfulBelow_side_iff hwf b (j + 1) V).mpr hV) fun d ↦ (hVR ⟨_, hmem d⟩).symm
   -- the state of the attachment
   set W : Fin (disjointScheme S).card → Label.{u} := fun z ↦ P' (finSumFinEquiv.symm z) with hWdef
@@ -241,8 +241,7 @@ theorem cappedLiftAtShort_of_rowState (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toC
 `CellScheme.Rows.hasOwnerCappedLifts_of_rows_short`, the rows being lawful, short and not `⊤`
 (in the code grid), and lifting at the short caps
 (`ProcessRank.DisjointAtt.cappedLiftAtShort_of_rowState`).  Some cell lies at `(univ, j + 1)`. -/
-theorem hasOwnerCappedLifts_of_rowState (hS : S.IsLegal)
-    (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K) (hB : 2 * (disjointScheme S).card ≤ B)
+theorem hasOwnerCappedLifts_of_rowState (hS : S.IsLegal) (hB : 2 * (disjointScheme S).card ≤ B)
     (hj : j + 1 ≤ n) (hM : M.Good (dField S) T K B) (hE : M.Embedded)
     (hΓl : ∀ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B (j + 1),
       M.sch.rows.IsLawfulBelow ((univ : Finset (Fin (n + n))), j + 1) fun z ↦ Γ R z)
@@ -270,7 +269,7 @@ theorem hasOwnerCappedLifts_of_rowState (hS : S.IsLegal)
     fun u hu ↦ ?_
   obtain ⟨R, hR, hrow⟩ := hrows u hu
   refine ⟨hM.consistent u, fun d ↦ ?_, fun d ↦ ?_,
-    cappedLiftAtShort_of_rowState Γ hS hTK hB hj hE hΓl hΓa hΓr hΓc b hR hu hrow⟩
+    cappedLiftAtShort_of_rowState Γ hS hB hj hE hΓl hΓa hΓr hΓc b hR hu hrow⟩
   · rw [hrow]
     exact isShort_of_mem_codeGrid (hΓg R hR _)
   · rw [hrow]
@@ -318,8 +317,8 @@ theorem isReadableAt_controllerRow {R : Fin (disjointScheme S).card → Label.{u
 /-- **The owner-capped lifts from a side on the initial level**, at every cap self-visible at the
 grade two: the cells at `(univ, 2)` are the grade-two controllers, reading the rows
 `ProcessRank.controllerRow` at the states of the catalogue at the grade two. -/
-theorem initLvl_hown (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (hB : 2 * (disjointScheme S).card ≤ B) (hn : 2 ≤ n) (hH : 0 < H)
+theorem initLvl_hown (hS : S.IsLegal) (hB : 2 * (disjointScheme S).card ≤ B) (hn : 2 ≤ n)
+    (hH : 0 < H)
     (hprof : ∀ a d, prof a d ≤ H)
     (hC : ∀ R, R ∈ C ↔ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B 2)
     (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d)
@@ -328,7 +327,7 @@ theorem initLvl_hown (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d
       (initLvl H prof hD hD2 B C sel).sch.rows.HasOwnerCappedLifts (subset_univ (side n b)) 1 c :=
   have hCs : C ⊆ spanCatalogue (disjointScheme S) (dField S) T K B 2 := fun R hR ↦ (hC R).mp hR
   hasOwnerCappedLifts_of_rowState (j := 1) (M := initLvl H prof hD hD2 B C sel)
-    (controllerRow H prof B C sel) hS hTK hB hn hL initLvl_embedded
+    (controllerRow H prof B C sel) hS hB hn hL initLvl_embedded
     (fun R hR ↦ by
       rw [controllerRow_of_mem ((hC R).mpr hR)]
       exact isLawfulBelow_controllerPhi (hS := hD) (hS2 := hD2) (isWellFormed hS.isWellFormed)
@@ -362,8 +361,8 @@ theorem initLvl_hown (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d
 `j + 1`: the cells at `(univ, j + 1)` are the new controllers, reading the row labelling
 `ProcessRank.SpanLvl.Φ` of the level below at the states of the catalogue, readable by the
 readability of that level. -/
-theorem next_hown (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (hB : 2 * (disjointScheme S).card ≤ B) {j : ℕ} (hj1 : 1 ≤ j) (hj : j + 1 ≤ n)
+theorem next_hown (hS : S.IsLegal) (hB : 2 * (disjointScheme S).card ≤ B) {j : ℕ} (hj1 : 1 ≤ j)
+    (hj : j + 1 ≤ n)
     {N : SpanLvl (disjointScheme S) H prof hD j} (hN : N.Good (dField S) T K B)
     (hNr : N.Readable (dField S) T K B) (hNE : N.Embedded)
     {C' : Finset (Fin (disjointScheme S).card → Label.{u})}
@@ -371,7 +370,7 @@ theorem next_hown (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d �
     (b : Bool) :
     ∀ c : Label.{u}, IsSelfVisible (j + 1) c →
       (N.next B C').sch.rows.HasOwnerCappedLifts (subset_univ (side n b)) j c :=
-  hasOwnerCappedLifts_of_rowState (M := N.next B C') (N.Φ B C') hS hTK hB hj
+  hasOwnerCappedLifts_of_rowState (M := N.next B C') (N.Φ B C') hS hB hj
     (hN.next hB (by omega) hC') (hNE.next hj1 B C')
     (fun R hR ↦ hN.isLawfulBelow_Φ (fun R hR ↦ (hC' R).mp hR) ((hC' R).mpr hR))
     (fun R hR e ↦ by
