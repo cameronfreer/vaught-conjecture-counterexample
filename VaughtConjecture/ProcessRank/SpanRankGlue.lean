@@ -63,7 +63,8 @@ cap `c` self-visible at the grade one with first rank `ℓ` reaching it, and a l
 below a graded face of grade one agreeing capped at `c` with the side `b` of `F ∘ a`, some member
 `a'` and positive table `F'` keep the ranks and the table below `ℓ`, agree with `F` capped at `c`
 up to `H` and with `F ∘ a` capped at `c` at every field, and read `r` on the side `b`.  Proved
-(`ProcessRank.restrictedRankGlue`). -/
+(`ProcessRank.restrictedRankGlue`); the premise bounding the grades of `T` by `K` is not used, and
+the glue holds for any set `T` (`ProcessRank.restrictedRankGlue_of_isLegal`). -/
 def RestrictedRankGlueTarget : Prop :=
   ∀ ⦃n : ℕ⦄ (S : Scheme.{u} n), S.IsLegal → ∀ (T : Set (Fin S.card)) (K H : ℕ),
     (∀ d ∈ T, S.toCellScheme.grade d ≤ K) → 2 * S.card ≤ H → 0 < H →
