@@ -24,9 +24,8 @@ grade of the level, for both member families.
   the rank members at a threshold `K` (`ProcessRank.DisjointAtt.cappedLift_side_rankMember`, from
   `ProcessRank.DisjointAtt.ladder_cappedLift_side_one`) and the admitted members at the threshold
   one (`ProcessRank.DisjointAtt.cappedLift_side_admMember`, from
-  `ProcessRank.DisjointAtt.adm_cappedLift_side_one`).  The state lift and the rank glue on the
-  scheme are stated for top cells of grade at most the threshold; this bound is the explicit
-  premise `hTK`.
+  `ProcessRank.DisjointAtt.adm_cappedLift_side_one`).  The grades of the top cells are not
+  bounded.
 -/
 
 universe u
@@ -96,8 +95,8 @@ theorem cappedLift_next_of {j : ℕ} (N : SpanLvl (disjointScheme S) H prof hD j
 
 section Tower
 
-variable (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K) (hH : 0 < H)
-  (hprof : ∀ a d, prof a d ≤ H) (hB : 2 * (disjointScheme S).card ≤ B)
+variable (hS : S.IsLegal) (hH : 0 < H) (hprof : ∀ a d, prof a d ≤ H)
+  (hB : 2 * (disjointScheme S).card ≤ B)
   (hC : ∀ R, R ∈ C ↔ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B 2)
   (hsel : ∀ (R : C) d, prof (sel R) d = rankVector R.1 d)
   (hCs : ∀ k R, R ∈ Cs k ↔ R ∈ spanCatalogue (disjointScheme S) (dField S) T K B k)
@@ -105,7 +104,7 @@ variable (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K) (hH 
   (hone : ∀ b, (Scheme.ladderBase H prof hD).rows.CappedLift (X := (side n b, 1))
     (Y := ((univ : Finset (Fin (n + n))), 1)) ⟨subset_univ _, le_rfl⟩)
 
-include hS hTK hH hprof hB hC hsel hCs hL hone
+include hS hH hprof hB hC hsel hCs hL hone
 
 /-- **The side lift at the top grade of each level**: on the level `k` of the tower, with
 `k + 2 ≤ n`, the lift from `(side b, k + 2)` into `(univ, k + 2)`; by the one-grade reduction from
@@ -116,11 +115,11 @@ theorem initTower_cappedLift_side_top : ∀ k, k + 2 ≤ n → ∀ b,
       (Y := ((univ : Finset (Fin (n + n))), k + 2)) ⟨subset_univ _, le_rfl⟩
   | 0, hk, b => cappedLift_side_succ (j := 1) hS.isWellFormed hS.isComplete
       (initLvl_embedded (hS2 := hD2)) b hk (initLvl_embedded.cappedLift_one hL.wf (hone b))
-      (initLvl_hown hS hTK hB hk hH hprof hC hsel hL b)
+      (initLvl_hown hS hB hk hH hprof hC hsel hL b)
   | k + 1, hk, b => cappedLift_side_succ (j := k + 2) hS.isWellFormed hS.isComplete
       (spanTower_embedded initLvl_embedded B Cs (k + 1)) b hk
       (cappedLift_next_of _ _ le_rfl (initTower_cappedLift_side_top k (by omega) b))
-      (next_hown hS hTK hB (by omega) hk (spanTower_good hL hB hCs k (by omega))
+      (next_hown hS hB (by omega) hk (spanTower_good hL hB hCs k (by omega))
         (spanTower_readable hL (initLvl_readable hB hC) hB hCs k (by omega))
         (spanTower_embedded initLvl_embedded B Cs k) (hCs (k + 3)) b)
 
@@ -133,10 +132,10 @@ theorem initTower_cappedLift_side : ∀ k b {l : ℕ}, 1 ≤ l → l ≤ k + 2 �
   | 0, b, l, hl1, hlk, hln => by
     rcases (show l = 1 ∨ l = 2 by omega) with rfl | rfl
     · exact initLvl_embedded.cappedLift_one hL.wf (hone b)
-    · exact initTower_cappedLift_side_top hS hTK hH hprof hB hC hsel hCs hL hone 0 hln b
+    · exact initTower_cappedLift_side_top hS hH hprof hB hC hsel hCs hL hone 0 hln b
   | k + 1, b, l, hl1, hlk, hln => by
     rcases (show l = k + 3 ∨ l ≤ k + 2 by omega) with rfl | hl
-    · exact initTower_cappedLift_side_top hS hTK hH hprof hB hC hsel hCs hL hone (k + 1) hln b
+    · exact initTower_cappedLift_side_top hS hH hprof hB hC hsel hCs hL hone (k + 1) hln b
     · exact cappedLift_next_of _ _ hl (initTower_cappedLift_side k b hl1 hl hln)
 
 end Tower
@@ -145,10 +144,10 @@ end Tower
 
 /-- **The side lifts at every grade over the rank members**, at a threshold `K`: on the level `k`
 of the tower over the disjoint attachment of a legal scheme, from `(side b, l)` into `(univ, l)`
-for `1 ≤ l ≤ n` with `l ≤ k + 2`.  The grade one is
-`ProcessRank.DisjointAtt.ladder_cappedLift_side_one`. -/
-theorem cappedLift_side_rankMember (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCellScheme.grade d ≤ K)
-    (k : ℕ) (b : Bool) {l : ℕ} (hl1 : 1 ≤ l) (hlk : l ≤ k + 2) (hln : l ≤ n) :
+for `1 ≤ l ≤ n` with `l ≤ k + 2`.  The grades of the top cells `T` are not bounded.  The grade
+one is `ProcessRank.DisjointAtt.ladder_cappedLift_side_one`. -/
+theorem cappedLift_side_rankMember (hS : S.IsLegal) (k : ℕ) (b : Bool) {l : ℕ}
+    (hl1 : 1 ≤ l) (hlk : l ≤ k + 2) (hln : l ≤ n) :
     (initTower (dH S) (Scheme.rankProf (disjointScheme S) (dH S)) (noFullOne hS.isWellFormed)
       (not_univ_two_le hS.isWellFormed) (dB S) (dCat S T K) (selU hS.isWellFormed)
       (spanCatalogue (disjointScheme S) (dField S) T K (dB S)) k).sch.rows.CappedLift
@@ -165,16 +164,16 @@ theorem cappedLift_side_rankMember (hS : S.IsLegal) (hTK : ∀ d ∈ T, S.toCell
   exact initTower_cappedLift_side (H := dH S) (prof := Scheme.rankProf (disjointScheme S) (dH S))
     (hD := noFullOne hwf) (hD2 := not_univ_two_le hwf) (B := dB S) (C := dCat S T K)
     (sel := selU hwf) (Cs := spanCatalogue (disjointScheme S) (dField S) T K (dB S))
-    hS hTK (Nat.succ_pos _) (Scheme.rankProf_le _ _) le_rfl
+    hS (Nat.succ_pos _) (Scheme.rankProf_le _ _) le_rfl
     (fun _ ↦ Iff.rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ Iff.rfl) hL
     (fun b ↦ ladder_cappedLift_side_one hwf hn b) k b hl1 hlk hln
 
 /-- **The side lifts at every grade over the admitted members**, at the threshold one: on the
-level `k` of the tower over the disjoint attachment of a legal scheme whose top cells have grade
-one, from `(side b, l)` into `(univ, l)` for `1 ≤ l ≤ n` with `l ≤ k + 2`.  The grade one is
-`ProcessRank.DisjointAtt.adm_cappedLift_side_one`. -/
-theorem cappedLift_side_admMember (hS : S.IsLegal) (hT : ∀ d ∈ T, S.toCellScheme.grade d ≤ 1)
-    (k : ℕ) (b : Bool) {l : ℕ} (hl1 : 1 ≤ l) (hlk : l ≤ k + 2) (hln : l ≤ n) :
+level `k` of the tower over the disjoint attachment of a legal scheme, from `(side b, l)` into
+`(univ, l)` for `1 ≤ l ≤ n` with `l ≤ k + 2`.  The grades of the top cells `T` are not bounded.
+The grade one is `ProcessRank.DisjointAtt.adm_cappedLift_side_one`. -/
+theorem cappedLift_side_admMember (hS : S.IsLegal) (k : ℕ) (b : Bool) {l : ℕ}
+    (hl1 : 1 ≤ l) (hlk : l ≤ k + 2) (hln : l ≤ n) :
     (initTower (dH S) (admProf T) (noFullOne hS.isWellFormed) (not_univ_two_le hS.isWellFormed)
       (dB S) (dCat S T 1) (selA hS.isWellFormed)
       (spanCatalogue (disjointScheme S) (dField S) T 1 (dB S)) k).sch.rows.CappedLift
@@ -191,9 +190,9 @@ theorem cappedLift_side_admMember (hS : S.IsLegal) (hT : ∀ d ∈ T, S.toCellSc
   exact initTower_cappedLift_side (H := dH S) (prof := admProf T) (hD := noFullOne hwf)
     (hD2 := not_univ_two_le hwf) (B := dB S) (C := dCat S T 1) (sel := selA hwf)
     (Cs := spanCatalogue (disjointScheme S) (dField S) T 1 (dB S))
-    hS hT (Nat.succ_pos _) (fun a ↦ Scheme.rankProf_le _ _ a.1)
+    hS (Nat.succ_pos _) (fun a ↦ Scheme.rankProf_le _ _ a.1)
     le_rfl (fun _ ↦ Iff.rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ Iff.rfl) hL
-    (fun b ↦ adm_cappedLift_side_one hS hT hn b) k b hl1 hlk hln
+    (fun b ↦ adm_cappedLift_side_one hS hn b) k b hl1 hlk hln
 
 end DisjointAtt
 

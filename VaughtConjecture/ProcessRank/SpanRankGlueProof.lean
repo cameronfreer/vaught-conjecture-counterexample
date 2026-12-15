@@ -9,7 +9,9 @@ import VaughtConjecture.ProcessRank.SpanRankGlue
 # The restricted rank glue at the grade one
 
 Process rank `ω₁`, the finite span of mutual rigidity: proof of
-`ProcessRank.RestrictedRankGlueTarget` (`ProcessRank.restrictedRankGlue`).
+`ProcessRank.RestrictedRankGlueTarget` (`ProcessRank.restrictedRankGlue`).  The grades of the
+designated cells are not bounded in the proof, and the glue holds for any set of designated cells
+(`ProcessRank.restrictedRankGlue_of_isLegal`).
 
 **New values.**  The prescribed side is the one-sided capped lift of the old values `F ∘ a` at
 the grade one with no admission (`ProcessRank.oneSidedStateLift` with no designated cells).  The
@@ -549,13 +551,29 @@ theorem hasLawfulTables_glueRanks (hwf : S.IsWellFormed) {H ℓ : ℕ} {F : ℕ 
 
 /-! ### The restricted rank glue -/
 
-/-- **The restricted rank glue.**  The prescribed side is the one-sided capped lift of the old
-values `F ∘ a` with no admission (`ProcessRank.oneSidedStateLift` with no designated cells); the
-other side is chosen on the RANKS: capped at `c` if `ℓ ≤ m(a)`; grafted with the high tail of
-the prescribed side if `m(a) < ℓ`, `K ≤ 1` and `a` is separated; kept otherwise.  The new ranks
-and table are `ProcessRank.glueRanks` and `ProcessRank.glueTable` of the new values. -/
-theorem restrictedRankGlue : RestrictedRankGlueTarget.{u} := by
-  intro n S hS T K H hTK hH hH0 b X hX hX1 a F c ℓ r ha hF hc hℓ hℓF hr hrF
+/-- **The restricted rank glue, for any set `T` of designated cells.**  The grades of the cells
+of `T` are not bounded: no relation between `T` and the threshold `K` is assumed.  For a legal
+scheme, a height `H ≥ 2 · |S|`, a member `a`, a positive table `F`, a cap `c` self-visible at the
+grade one with first rank `ℓ` reaching it, and a labelling `r` lawful below a graded face of grade
+one agreeing capped at `c` with the side `b` of `F ∘ a`, some member `a'` and positive table `F'`
+keep the ranks and the table below `ℓ`, agree with `F` capped at `c` up to `H` and with `F ∘ a`
+capped at `c` at every field, and read `r` on the side `b`.  The prescribed side is the one-sided
+capped lift of `F ∘ a` with no designated cells (`ProcessRank.oneSidedStateLift_of_isLegal`); the
+other side is chosen on the ranks: capped at `c` if `ℓ ≤ m(a)`; grafted with the high tail of the
+prescribed side if `m(a) < ℓ`, `K ≤ 1` and `a` is separated; kept otherwise.  The new ranks and
+table are `ProcessRank.glueRanks` and `ProcessRank.glueTable` of the new values. -/
+theorem restrictedRankGlue_of_isLegal (S : Scheme.{u} n) (hS : S.IsLegal) (T : Set (Fin S.card))
+    (K H : ℕ) (hH : 2 * S.card ≤ H) (b : Bool) (X : Finset (Fin n) × ℕ)
+    (hX : X ∈ S.toCellScheme.gradedFaces) (hX1 : X.2 = 1) (a : Fin S.card ⊕ Fin S.card → ℕ)
+    (F : ℕ → Label.{u}) (c : Label.{u}) (ℓ : ℕ) (r : S.toCellScheme.below X → Label.{u})
+    (ha : IsSpanRankMember S H T K a) (hF : IsPositiveTable H F) (hc : IsSelfVisible 1 c)
+    (hℓ : ℓ ≤ H + 1) (hℓF : ∀ i ≤ H, i < ℓ ↔ F i < c) (hr : S.rows.IsLawfulBelow X r)
+    (hrF : ∀ d : S.toCellScheme.below X, min (F (a (sideField b d.1))) c = min (r d) c) :
+    ∃ (a' : Fin S.card ⊕ Fin S.card → ℕ) (F' : ℕ → Label.{u}),
+      IsSpanRankMember S H T K a' ∧ IsPositiveTable H F' ∧ (∀ x, min (a x) ℓ = min (a' x) ℓ) ∧
+      (∀ i < ℓ, F' i = F i) ∧ (∀ i ≤ H, min (F' i) c = min (F i) c) ∧
+      (∀ x, min (F' (a' x)) c = min (F (a x)) c) ∧
+      ∀ d : S.toCellScheme.below X, F' (a' (sideField b d.1)) = r d := by
   classical
   obtain ⟨haH, hadense, hatab, haadm⟩ := ha
   have hwf := hS.isWellFormed
@@ -572,9 +590,8 @@ theorem restrictedRankGlue : RestrictedRankGlueTarget.{u} := by
       change S.toCellScheme.grade d ≤ 1 at this
       omega
     simp [h1, hPdef]
-  obtain ⟨P₀, hP₀l, hP₀1, -, hP₀r, hP₀c⟩ := oneSidedStateLift S hS ∅ 2 1
-    (fun d hd ↦ absurd hd (Set.notMem_empty d)) b X hX ⟨subset_univ _, hX1.le⟩ c P r hc hPl
-    (fun _ ↦ hF1 _) (isAdmitted_of_lt (by decide)) hr hrF
+  obtain ⟨P₀, hP₀l, hP₀1, -, hP₀r, hP₀c⟩ := oneSidedStateLift_of_isLegal S hS ∅ 2 1 b X hX
+    ⟨subset_univ _, hX1.le⟩ c P r hc hPl (fun _ ↦ hF1 _) (isAdmitted_of_lt (by decide)) hr hrF
   set R : Fin S.card → Label.{u} := fun d ↦ P₀ (sideField b d) with hRdef
   set PO : Fin S.card → Label.{u} := fun d ↦ P (sideField (!b) d) with hPOdef
   have hRl : S.rows.IsLawfulBelow ((univ : Finset (Fin n)), 1) fun d ↦ R d := hP₀l b
@@ -728,5 +745,14 @@ theorem restrictedRankGlue : RestrictedRankGlueTarget.{u} := by
       exact ⟨hpos, fun y hy ↦ (hlowg hy) ▸ hlt y hy⟩
     · have hax : ℓ ≤ a x := not_lt.mp fun h ↦ hxl ((lt_iff_lt hℓF haH hP'c x).mpr h)
       exact ⟨lt_of_lt_of_le hl1 hax, fun y hy ↦ (hlowU hy).trans_le hax⟩
+
+/-- **The restricted rank glue.**  The prescribed side is the one-sided capped lift of the old
+values `F ∘ a` with no admission (`ProcessRank.oneSidedStateLift` with no designated cells); the
+other side is chosen on the RANKS: capped at `c` if `ℓ ≤ m(a)`; grafted with the high tail of
+the prescribed side if `m(a) < ℓ`, `K ≤ 1` and `a` is separated; kept otherwise.  The new ranks
+and table are `ProcessRank.glueRanks` and `ProcessRank.glueTable` of the new values. -/
+theorem restrictedRankGlue : RestrictedRankGlueTarget.{u} := by
+  intro n S hS T K H _ hH _ b X hX hX1 a F c ℓ r ha hF hc hℓ hℓF hr hrF
+  exact restrictedRankGlue_of_isLegal S hS T K H hH b X hX hX1 a F c ℓ r ha hF hc hℓ hℓF hr hrF
 
 end VaughtConjecture.ProcessRank

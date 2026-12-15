@@ -36,11 +36,13 @@ side by three cases (for `k ≥ K`; below `K` the other side is kept):
    inactivity and every low field are fixed by the cap agreement;
 3. `m(P) < c` and `P` separated: both sides have the same high set (all designated fields
    matched in `P`, all undesignated fields low), and the high tail of the prescribed side is
-   grafted onto the other side (`Scheme.GraftHighTailTarget`); designated fields above the
-   grade `k` do not occur since `k ≥ K`.
+   grafted onto the other side (`Scheme.GraftHighTailTarget`); the designated fields of every
+   grade, those above `k` included, are matched in `P` by its admission.
 
 No prescription is made on both sides at once.  Proved (`ProcessRank.oneSidedStateLift`).  The
-inactivity in case 1 is that of the state itself: a designated field of the other side is at most
+grades of the cells of `T` are not bounded in the proof, and the lift holds for any set `T` of
+designated cells (`ProcessRank.oneSidedStateLift_of_isLegal`).  The inactivity in case 1 is
+that of the state itself: a designated field of the other side is at most
 `c`, and an undesignated field reaching `m(P) ≥ c` stays at least `c` (for `c = ⊥` the capped
 designated fields are `⊥`).  In case 2 every field below `c` is fixed, so the state stays inactive
 (`ProcessRank.not_isSeparated_of_min_eq`).  In case 3 admission holds outright.
@@ -70,7 +72,8 @@ self-visible at the grade one, a cap `c` self-visible at `k`, and a labelling `r
 graded face `X ≤ (univ, k)` agreeing capped at `c` with the side `b` of `P`, some state lawful and
 admitted at `k`, with every value self-visible at the grade one, is `r` on the side `b` below `X`
 and agrees with `P` capped at `c` at every field.  Proved (`ProcessRank.oneSidedStateLift`); the
-premise bounding the grades of `T` by `K` is not used. -/
+premise bounding the grades of `T` by `K` is not used, and the lift holds for any set `T`
+(`ProcessRank.oneSidedStateLift_of_isLegal`). -/
 def OneSidedStateLiftTarget : Prop :=
   ∀ ⦃n : ℕ⦄ (S : Scheme.{u} n), S.IsLegal → ∀ (T : Set (Fin S.card)) (K k : ℕ),
     (∀ d ∈ T, S.toCellScheme.grade d ≤ K) → ∀ (b : Bool) (X : Finset (Fin n) × ℕ),
@@ -111,9 +114,24 @@ theorem inl_eq_inr_iff_sideField {P : ι ⊕ ι → β} (b : Bool) (d : ι) :
   · rfl
   · exact eq_comm
 
-/-- **The one-sided capped lift of admitted states.**  Proved; see the module docstring. -/
-theorem oneSidedStateLift : OneSidedStateLiftTarget.{u} := by
-  intro n S hS T K k hTK b X hX hXk c P r hc hP hP1 hPA hr hrP
+/-- **The one-sided capped lift of admitted states, for any set `T` of designated cells.**  The
+grades of the cells of `T` are not bounded: no relation between `T` and the threshold `K` is
+assumed.  For a legal scheme, a state `P` lawful and admitted at the grade `k` with every value
+self-visible at the grade one, a cap `c` self-visible at `k`, and a labelling `r` lawful below a
+graded face `X ≤ (univ, k)` agreeing capped at `c` with the side `b` of `P`, some state lawful and
+admitted at `k`, with every value self-visible at the grade one, is `r` on the side `b` below `X`
+and agrees with `P` capped at `c` at every field.  See the module docstring for the proof. -/
+theorem oneSidedStateLift_of_isLegal (S : Scheme.{u} n) (hS : S.IsLegal) (T : Set (Fin S.card))
+    (K k : ℕ) (b : Bool) (X : Finset (Fin n) × ℕ) (hX : X ∈ S.toCellScheme.gradedFaces)
+    (hXk : X ≤ ((univ : Finset (Fin n)), k)) (c : Label.{u})
+    (P : Fin S.card ⊕ Fin S.card → Label.{u}) (r : S.toCellScheme.below X → Label.{u})
+    (hc : IsSelfVisible k c) (hP : IsStateLawfulAt S k P) (hP1 : ∀ x, IsSelfVisible 1 (P x))
+    (hPA : IsAdmitted T K k P) (hr : S.rows.IsLawfulBelow X r)
+    (hrP : ∀ d : S.toCellScheme.below X, min (P (sideField b d.1)) c = min (r d) c) :
+    ∃ P' : Fin S.card ⊕ Fin S.card → Label.{u}, IsStateLawfulAt S k P' ∧
+      (∀ x, IsSelfVisible 1 (P' x)) ∧ IsAdmitted T K k P' ∧
+      (∀ d : S.toCellScheme.below X, P' (sideField b d.1) = r d) ∧
+      ∀ x, min (P' x) c = min (P x) c := by
   classical
   -- the pure cut and its graded face
   have hgrade (d : Fin S.card) : S.toCellScheme.grade d ≤ n :=
@@ -264,5 +282,10 @@ theorem oneSidedStateLift : OneSidedStateLiftTarget.{u} := by
   · -- case 2: keep the other side; the state stays inactive
     refine hfinish PO hPOl (fun d ↦ hP1 _) (fun d ↦ rfl) fun _ hsep ↦ ?_
     exact absurd hsep (not_isSeparated_of_min_eq hsepP hmc (hagree PO fun d ↦ rfl))
+
+/-- **The one-sided capped lift of admitted states.**  Proved; see the module docstring. -/
+theorem oneSidedStateLift : OneSidedStateLiftTarget.{u} := by
+  intro n S hS T K k _ b X hX hXk c P r hc hP hP1 hPA hr hrP
+  exact oneSidedStateLift_of_isLegal S hS T K k b X hX hXk c P r hc hP hP1 hPA hr hrP
 
 end VaughtConjecture.ProcessRank
